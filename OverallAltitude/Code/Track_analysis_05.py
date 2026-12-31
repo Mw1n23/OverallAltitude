@@ -345,7 +345,15 @@ def interpolate_point(
     fraction: float,
 ) -> TrackPoint:
     latitude = point_a.latitude + (point_b.latitude - point_a.latitude) * fraction
-    longitude = point_a.longitude + (point_b.longitude - point_a.longitude) * fraction
+    longitude_delta = point_b.longitude - point_a.longitude
+    if abs(longitude_delta) <= 180.0:
+        longitude = point_a.longitude + longitude_delta * fraction
+    elif fraction == 1.0:
+        longitude = point_b.longitude
+    else:
+        # Take the short way across the antimeridian and wrap the result to [-180, 180].
+        longitude_delta = math.remainder(longitude_delta, 360.0)
+        longitude = math.remainder(point_a.longitude + longitude_delta * fraction, 360.0)
 
     if point_a.elevation_m is not None and point_b.elevation_m is not None:
         elevation = point_a.elevation_m + (point_b.elevation_m - point_a.elevation_m) * fraction
