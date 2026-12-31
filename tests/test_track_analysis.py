@@ -45,6 +45,29 @@ class TrackAnalysisTests(unittest.TestCase):
             places=6,
         )
 
+    def test_resample_track_crosses_the_antimeridian(self) -> None:
+        for direction in (1, -1):
+            with self.subTest(direction=direction):
+                start = module.TrackPoint(0.0, direction * 179.999, 100.0)
+                end = module.TrackPoint(0.0, -direction * 179.999, 110.0)
+                spacing = module.haversine_distance_m(start, end) / 4
+
+                points, _ = module.resample_track([start, end], spacing_m=spacing)
+
+                self.assertEqual(len(points), 5)
+                self.assertAlmostEqual(points[1].longitude, direction * 179.9995)
+                self.assertAlmostEqual(abs(points[2].longitude), 180.0)
+                self.assertAlmostEqual(points[3].longitude, -direction * 179.9995)
+                self.assertEqual(points[2].elevation_m, 105.0)
+
+    def test_resample_track_preserves_an_endpoint_on_the_antimeridian(self) -> None:
+        start = module.TrackPoint(0.0, 179.999, None)
+        end = module.TrackPoint(0.0, -180.0, None)
+
+        points, _ = module.resample_track([start, end], spacing_m=25.0)
+
+        self.assertEqual(points[-1], end)
+
     def test_calculate_total_climb_applies_threshold(self) -> None:
         elevations = [100.0, 100.4, 102.0, 101.3, 104.0]
 

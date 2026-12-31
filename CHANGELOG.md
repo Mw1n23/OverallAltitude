@@ -18,6 +18,7 @@
 - The x-axis of the single-track plot is labelled in kilometres, matching its ticks.
 - Removed the unused `OverallAltitude/dependencies.txt`.
 - The data folders under `OverallAltitude/RawMaterial` are declared as packages, which silences the setuptools warning; the wheel contents are unchanged.
+- Fixed resampling across the antimeridian so elevation lookups stay on the short path between track points.
 
 ## 0.1.0
 
